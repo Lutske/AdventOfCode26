@@ -23,19 +23,24 @@ public class Day2Test {
             "v, 5",
             "rr, 12"
     })
-    public void testWithExampleFilePart1(String input, int expected) throws IOException {
+    public void testWithExampleFilePart1(String input, int expected) {
         int output = day2.solvePart1(input);
 
         assertEquals(expected, output);
     }
 
-
-    @Test
-    public void testWithExampleFilePart2() throws IOException {
-        String expected = "";
-
-        day2.inputPart2 = "day2-example1-part2.txt";
-        String output = day2.calculateSolutionPart2();
+    @ParameterizedTest
+    @CsvSource({
+            "rybryb, 32",
+            "vrvbvg, 33",
+            "groovyyoyo, 55",
+            "roygbvroygbvroygbv, 103",
+            "o, 1",
+            "v, 5",
+            "rr, 12"
+    })
+    public void testWithExampleFilePart2(String input, int expected) {
+        int output = day2.solvePart2(input);
 
         assertEquals(expected, output);
     }

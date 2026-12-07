@@ -2,6 +2,9 @@ package nl.lutske.days;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 import static nl.lutske.helpers.Helper.getPath;
 
@@ -11,6 +14,16 @@ public class Day2 implements Day {
     public String inputPart2 = inputPart1;
 
     private static final String WAYPOINTS = "roygbv";
+    private static final String R = "r";
+    private static final String O = "o";
+    private static final String Y = "y";
+    private static final String G = "g";
+    private static final String B = "b";
+    private static final String V = "v";
+
+    private enum Waypoints {
+        R, O, Y, G, B, V
+    }
 
     @Override
     public String calculateSolutionPart1() throws IOException {
@@ -18,43 +31,79 @@ public class Day2 implements Day {
     }
 
     public int solvePart1(String instructions) {
-        int traveldistance = 0;
+        int travelDistance = 0;
+        int currentPosition = 0;
 
         for (char instruction : instructions.toCharArray()) {
-            int div = Math.floorDiv(traveldistance, COLOUR_LENGTH);
+            int targetPosition = WAYPOINTS.indexOf(instruction);
+            int distance = targetPosition - currentPosition;
 
-            int i;
-
-            if (div == 0) {
-                i = WAYPOINTS.indexOf(instruction);
-            } else {
-                char charAt = WAYPOINTS.charAt(div);
-                if (charAt == instruction) {
-                    traveldistance = traveldistance + 1;
-                    continue;
-                } else {
-                    i = WAYPOINTS.indexOf(instruction);
-                    if (i > div) {
-                        i = i - div;
-                    }
-                }
+            if (distance <= 0) {
+                distance = distance + 6;
             }
 
-            if (i == 0) {
-                traveldistance = traveldistance + 6;
-            } else {
-                traveldistance = traveldistance + i;
-            }
-
+            travelDistance = travelDistance + distance;
+            currentPosition = targetPosition;
         }
 
-        return traveldistance;
+        return travelDistance;
     }
 
     @Override
     public String calculateSolutionPart2() throws IOException {
-        var solution = 0;
-        return String.valueOf(solution);
+        return String.valueOf(solvePart2(Files.readString(getPath(inputPart2))));
+    }
+
+    public int solvePart2(String instructions) {
+        int travelDistance = 0;
+        StringBuilder rearrangedInstruction = new StringBuilder();
+
+        HashMap<String, Long> letterCounter = new HashMap<>();
+        letterCounter.put(R, 0L);
+        letterCounter.put(O, 0L);
+        letterCounter.put(Y, 0L);
+        letterCounter.put(G, 0L);
+        letterCounter.put(B, 0L);
+        letterCounter.put(V, 0L);
+
+        for (char instruction : instructions.toCharArray()) {
+            letterCounter.compute(String.valueOf(instruction), (k, letterCount) -> letterCount + 1L);
+        }
+
+        while (stillLettersLeft(letterCounter)) {
+            Map.Entry<String, Long> furthestLetter = getFurthestLetter();
+            int distance = Math.toIntExact(furthestLetter.getValue());
+            String letter = furthestLetter.getKey();
+
+            travelDistance = travelDistance + distance;
+            rearrangedInstruction.append(letter);
+            letterCounter.put(letter, letterCounter.get(letter) - 1L);
+        }
+
+        System.out.println("Rearranged instructions " + rearrangedInstruction);
+
+        return travelDistance;
+    }
+
+    private Map.Entry<String, Long> getFurthestLetter() {
+        HashMap<String, Long> letterDistance = new HashMap<>();
+        letterDistance.put(R, (long) WAYPOINTS.indexOf(R));
+        letterDistance.put(O, (long) WAYPOINTS.indexOf(O));
+        letterDistance.put(Y, (long) WAYPOINTS.indexOf(Y));
+        letterDistance.put(G, (long) WAYPOINTS.indexOf(G));
+        letterDistance.put(B, (long) WAYPOINTS.indexOf(B));
+        letterDistance.put(V, (long) WAYPOINTS.indexOf(V));
+
+        return Collections.max(letterDistance.entrySet(), Map.Entry.comparingByValue());
+    }
+
+
+    private boolean stillLettersLeft(HashMap<String, Long> letterCounter) {
+        Long numberOfLetters = 0L;
+        for (Long l : letterCounter.values()) {
+            numberOfLetters += l;
+        }
+        return numberOfLetters > 0;
     }
 
 
