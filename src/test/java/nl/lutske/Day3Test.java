@@ -34,11 +34,19 @@ public class Day3Test {
 
     @ParameterizedTest
     @CsvSource({
-            "1, 0",
+            "1, 1",
+            "2, 1",
+            "3, 1",
+            "4, 1",
+            "5, 6",
+            "6, 6",
+            "7, 5",
+            "8, 196",
     })
-    public void testWithExampleFilePart3(int testFileNumber, int expected) {
-//        var output = day3.solvePart2(input);
+    public void testWithExampleFilePart2(int testFileNumber, String expectedSquares) throws IOException {
+        day3.inputPart2 = "day3-example" + testFileNumber + "-part2.txt";
+        String actualSquares = day3.calculateSolutionPart2();
 
-//        assertEquals(expected, output);
+        assertEquals(expectedSquares, actualSquares);
     }
 }

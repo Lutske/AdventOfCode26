@@ -1,6 +1,7 @@
 package nl.lutske.days;
 
 import java.io.IOException;
+import java.util.HashSet;
 
 import static nl.lutske.helpers.Helper.getPath;
 import static nl.lutske.helpers.Helper.readGrid;
@@ -49,13 +50,56 @@ public class Day3 implements Day {
         return linksBoven && rechtsBoven && linksOnder && rechtsOnder;
     }
 
+    record Tree(int row, int col) {
+    }
+
     @Override
     public String calculateSolutionPart2() throws IOException {
         return String.valueOf(solvePart2(readGrid(getPath(inputPart2))));
     }
 
     public int solvePart2(String[][] map) {
-        return 0;
+        HashSet<Tree> trees = getAllTrees(map);
+        int count = 0;
+
+        for (Tree treeA : trees) {
+            for (Tree treeB : trees) {
+                if (treeA.equals(treeB)) {
+                    continue;
+                }
+
+                int deltaRow = treeB.row - treeA.row;
+                int deltaCol = treeB.col - treeA.col;
+
+                int rowC = treeA.row + deltaCol;
+                int colC = treeA.col - deltaRow;
+                Tree treeC = new Tree(rowC, colC);
+
+                int rowD = treeB.row + deltaCol;
+                int colD = treeB.col - deltaRow;
+                Tree treeD = new Tree(rowD, colD);
+
+                if (trees.contains(treeC) && trees.contains(treeD)) {
+                    count++;
+                }
+            }
+        }
+
+        return count / 4;
+    }
+
+    private HashSet<Tree> getAllTrees(String[][] map) {
+        HashSet<Tree> trees = new HashSet<>();
+
+        for (int row = 0; row < map.length; row++) {
+            for (int col = 0; col < map[row].length; col++) {
+                if (isATree(map, row, col)) {
+                    trees.add(new Tree(row, col));
+                }
+            }
+        }
+
+        return trees;
     }
 
 
