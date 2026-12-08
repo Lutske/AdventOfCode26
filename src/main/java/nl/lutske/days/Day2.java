@@ -56,6 +56,7 @@ public class Day2 implements Day {
 
     public int solvePart2(String instructions) {
         int travelDistance = 0;
+        int currentPosition = 0;
         StringBuilder rearrangedInstruction = new StringBuilder();
 
         HashMap<String, Long> letterCounter = new HashMap<>();
@@ -71,11 +72,12 @@ public class Day2 implements Day {
         }
 
         while (stillLettersLeft(letterCounter)) {
-            Map.Entry<String, Long> furthestLetter = getFurthestLetter();
+            Map.Entry<String, Long> furthestLetter = getFurthestLetter(currentPosition, letterCounter);
             int distance = Math.toIntExact(furthestLetter.getValue());
             String letter = furthestLetter.getKey();
 
             travelDistance = travelDistance + distance;
+            currentPosition = WAYPOINTS.indexOf(letter);
             rearrangedInstruction.append(letter);
             letterCounter.put(letter, letterCounter.get(letter) - 1L);
         }
@@ -85,16 +87,28 @@ public class Day2 implements Day {
         return travelDistance;
     }
 
-    private Map.Entry<String, Long> getFurthestLetter() {
+    private Map.Entry<String, Long> getFurthestLetter(int currentPosition, HashMap<String, Long> letterCounter) {
         HashMap<String, Long> letterDistance = new HashMap<>();
-        letterDistance.put(R, (long) WAYPOINTS.indexOf(R));
-        letterDistance.put(O, (long) WAYPOINTS.indexOf(O));
-        letterDistance.put(Y, (long) WAYPOINTS.indexOf(Y));
-        letterDistance.put(G, (long) WAYPOINTS.indexOf(G));
-        letterDistance.put(B, (long) WAYPOINTS.indexOf(B));
-        letterDistance.put(V, (long) WAYPOINTS.indexOf(V));
+        calculateDistance(R, currentPosition, letterDistance, letterCounter);
+        calculateDistance(O, currentPosition, letterDistance, letterCounter);
+        calculateDistance(Y, currentPosition, letterDistance, letterCounter);
+        calculateDistance(G, currentPosition, letterDistance, letterCounter);
+        calculateDistance(B, currentPosition, letterDistance, letterCounter);
+        calculateDistance(V, currentPosition, letterDistance, letterCounter);
 
         return Collections.max(letterDistance.entrySet(), Map.Entry.comparingByValue());
+    }
+
+    private static void calculateDistance(String letter, int currentPosition, HashMap<String, Long> letterDistance, HashMap<String, Long> letterCounter) {
+        if (letterCounter.get(letter) > 0) {
+            var distance = (long) WAYPOINTS.indexOf(letter) - currentPosition;
+            if (distance <= 0) {
+                distance = distance + 6;
+            }
+            letterDistance.put(letter, distance);
+        } else {
+            letterDistance.remove(letter);
+        }
     }
 
 
